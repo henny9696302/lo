@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>쏙딱 병원 예약</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Pretendard:wght@400;500;600;700;800&display=swap');
+
+    :root{
+      --yellow:#ffd84d;
+      --yellow-deep:#f4c400;
+      --yellow-soft:#fff6c7;
+      --black:#111111;
+      --gray:#777;
+      --line:#ececec;
+      --white:#ffffff;
+      --bg:#fffdf3;
+      --card:#ffffff;
+      --shadow:0 16px 34px rgba(244,196,0,.18);
+      --radius:24px;
+    }
+
+    *{
+      box-sizing:border-box;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    html,body{
+      margin:0;
+      padding:0;
+      width:100%;
+      min-height:100%;
+      font-family:"Pretendard", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, #fffef0 0%, #fffbea 40%, #fff7d9 100%);
+      color:var(--black);
+    }
+
+    body{
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding:14px;
+    }
+
+    .app{
+      width:100%;
+      max-width:430px;
+      min-height:calc(100vh - 28px);
+      position:relative;
+    }
+
+    .screen{
+      display:none;
+      min-height:calc(100vh - 28px);
+      background:rgba(255,255,255,.78);
+      backdrop-filter:blur(10px);
+      border:1px solid rgba(255,255,255,.9);
+      border-radius:30px;
+      box-shadow:var(--shadow);
+      padding:22px 16px 22px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .screen.active{
+      display:block;
+      animation:fadeUp .35s ease;
+    }
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(8px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+
+    .deco1,.deco2,.deco3{
+      position:absolute;
+      border-radius:50%;
+      pointer-events:none;
+      filter:blur(8px);
+    }
+
+    .deco1{
+      width:140px;height:140px;
+      background:rgba(255,216,77,.33);
+      right:-35px;top:-35px;
+    }
+    .deco2{
+      width:110px;height:110px;
+      background:rgba(255,235,130,.35);
+      left:-24px;bottom:80px;
+    }
+    .deco3{
+      width:72px;height:72px;
+      background:rgba(244,196,0,.18);
+      right:12px;bottom:18px;
+    }
+
+    .hero{
+      text-align:center;
+      margin-top:8px;
+      position:relative;
+      z-index:2;
+    }
+
+    .hospital-icon{
+      width:80px;
+      height:80px;
+      margin:0 auto 10px;
+      border-radius:24px;
+      background:linear-gradient(180deg, #ffe98a 0%, #ffd84d 100%);
+      box-shadow:0 12px 24px rgba(244,196,0,.22);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+
+    .hospital-icon::before{
+      content:"";
+      position:absolute;
+      width:44px;
+      height:44px;
+      background:#fff8cf;
+      border-radius:12px;
+      box-shadow:inset 0 0 0 2px rgba(0,0,0,.04);
+    }
+
+    .hospital-icon::after{
+      content:"+";
+      position:absolute;
+      font-size:34px;
+      font-weight:900;
+      color:#e2ac00;
+      z-index:2;
+      line-height:1;
+    }
+
+    .logo{
+      font-family:'Gaegu', cursive;
+      font-size:42px;
+      font-weight:700;
+      color:var(--yellow-deep);
+      letter-spacing:.5px;
+      text-shadow:0 4px 12px rgba(244,196,0,.18);
+      line-height:1;
+    }
+
+    .sub{
+      color:#8a8a8a;
+      font-size:14px;
+      font-weight:700;
+      margin-top:8px;
+    }
+
+    .main-card{
+      margin-top:26px;
+      background:var(--card);
+      border:1px solid #f6efc5;
+      border-radius:26px;
+      padding:18px 14px;
+      box-shadow:0 10px 24px rgba(20,20,20,.05);
+      position:relative;
+      z-index:2;
+    }
+
+    .big-btn,.small-btn{
+      width:100%;
+      border:none;
+      cursor:pointer;
+      transition:.12s ease;
+      font-weight:800;
+      font-family:"Pretendard", Arial, sans-serif;
+    }
+
+    .big-btn:active,.small-btn:active{
+      transform:scale(.985);
+    }
+
+    .big-btn{
+      height:56px;
+      border-radius:18px;
+      font-size:18px;
+    }
+
+    .small-btn{
+      height:50px;
+      border-radius:16px;
+      font-size:16px;
+    }
+
+    .yellow-btn{
+      background:linear-gradient(180deg, #ffe57a 0%, #ffd84d 100%);
+      color:#111;
+      box-shadow:0 12px 20px rgba(244,196,0,.2);
+    }
+
+    .black-btn{
+      background:#141414;
+      color:#fff;
+      box-shadow:0 10px 18px rgba(0,0,0,.16);
+    }
+
+    .gray-btn{
+      background:#f1f1f1;
+      color:#111;
+      border:1px solid #e5e5e5;
+    }
+
+    .title{
+      text-align:center;
+      font-size:26px;
+      font-weight:900;
+      margin:8px 0 18px;
+      position:relative;
+      z-index:2;
+    }
+
+    .hospital-list{
+      display:grid;
+      gap:12px;
+      margin-top:6px;
+    }
+
+    .hospital-item{
+      background:#fff;
+      border:1.5px solid #ece8c9;
+      border-radius:22px;
+      padding:14px;
+      box-shadow:0 8px 18px rgba(0,0,0,.04);
+      transition:.15s ease;
+      cursor:pointer;
+    }
+
+    .hospital-item.selected{
+      border-color:#f4c400;
+      box-shadow:0 12px 22px rgba(244,196,0,.18);
+      background:linear-gradient(180deg, #fffef6 0%, #fff 100%);
+    }
+
+    .hospital-top{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+
+    .hospital-name{
+      font-size:18px;
+      font-weight:900;
+    }
+
+    .director{
+      margin-top:5px;
+      font-size:13px;
+      color:#666;
+      font-weight:700;
+    }
+
+    .status{
+      font-size:13px;
+      font-weight:900;
+      color:#e0b000;
+      white-space:nowrap;
+      margin-top:2px;
+    }
+
+    .label{
+      display:block;
+      font-size:14px;
+      font-weight:800;
+      margin:0 0 8px;
+    }
+
+    .field{
+      margin-bottom:14px;
+    }
+
+    .input,.select{
+      width:100%;
+      height:52px;
+      border:none;
+      outline:none;
+      border-radius:16px;
+      padding:0 14px;
+      font-size:15px;
+      background:#f8f8f8;
+      box-shadow:inset 0 0 0 1px #ececec;
+      font-family:"Pretendard", Arial, sans-serif;
+    }
+
+    .input:focus,.select:focus{
+      background:#fff;
+      box-shadow:inset 0 0 0 2px rgba(244,196,0,.45);
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .message{
+      min-height:20px;
+      text-align:center;
+      font-size:14px;
+      font-weight:800;
+      margin-top:10px;
+    }
+
+    .error{
+      color:#df2f2f;
+    }
+
+    .ok{
+      color:#0d9c56;
+    }
+
+    .loading-wrap{
+      min-height:calc(100vh - 28px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:18px;
+      text-align:center;
+    }
+
+    .spinner{
+      width:78px;
+      height:78px;
+      border:8px solid rgba(244,196,0,.18);
+      border-top-color:#f4c400;
+      border-radius:50%;
+      animation:spin 1s linear infinite;
+    }
+
+    @keyframes spin{
+      to{transform:rotate(360deg);}
+    }
+
+    .loading-title{
+      font-size:25px;
+      font-weight:900;
+    }
+
+    .loading-sub{
+      font-size:14px;
+      color:#7a7a7a;
+      font-weight:700;
+    }
+
+    .wait-box{
+      background:#fff;
+      border:1px solid #f2ebc4;
+      border-radius:28px;
+      padding:22px 16px;
+      box-shadow:0 10px 24px rgba(0,0,0,.04);
+      margin-top:18px;
+      position:relative;
+      z-index:2;
+    }
+
+    .wait-number{
+      text-align:center;
+      color:#f0bf00;
+      font-size:40px;
+      font-weight:900;
+      line-height:1.15;
+      margin:6px 0 12px;
+      text-shadow:0 5px 14px rgba(244,196,0,.15);
+    }
+
+    .wait-sub{
+      text-align:center;
+      color:#808080;
+      font-size:14px;
+      font-weight:700;
+      min-height:22px;
+      margin-bottom:12px;
+    }
+
+    .arrival-alert{
+      text-align:center;
+      color:#e0b000;
+      font-size:18px;
+      font-weight:900;
+      margin:8px 0 14px;
+      min-height:28px;
+    }
+
+    .mini-ask{
+      text-align:center;
+      color:#777;
+      font-size:14px;
+      font-weight:800;
+      margin:18px 0 10px;
+    }
+
+    .prescription-card{
+      width:100%;
+      background:linear-gradient(180deg, #fffdf4 0%, #fff8d8 100%);
+      border-radius:28px;
+      padding:18px 16px 16px;
+      border:2px dashed rgba(244,196,0,.45);
+      box-shadow:0 14px 26px rgba(244,196,0,.14);
+      cursor:pointer;
+      transition:.14s ease;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .prescription-card:active{
+      transform:scale(.986);
+    }
+
+    .prescription-card::before{
+      content:"";
+      position:absolute;
+      width:90px;height:90px;
+      background:rgba(255,255,255,.45);
+      border-radius:50%;
+      right:-18px;top:-18px;
+    }
+
+    .prescription-title{
+      text-align:center;
+      font-size:28px;
+      font-weight:900;
+      color:#d8a800;
+      margin-bottom:14px;
+      position:relative;
+      z-index:2;
+    }
+
+    .prescription-info{
+      display:grid;
+      gap:8px;
+      margin-bottom:14px;
+      position:relative;
+      z-index:2;
+    }
+
+    .prescription-info div{
+      font-size:14px;
+      font-weight:800;
+      color:#333;
+    }
+
+    .medicine-box{
+      background:rgba(255,255,255,.65);
+      border-radius:18px;
+      padding:12px;
+      position:relative;
+      z-index:2;
+    }
+
+    .medicine-title{
+      font-size:14px;
+      font-weight:900;
+      margin-bottom:8px;
+      color:#9d7b00;
+    }
+
+    .medicine-list{
+      margin:0;
+      padding-left:18px;
+    }
+
+    .medicine-list li{
+      margin-bottom:6px;
+      font-size:14px;
+      font-weight:800;
+    }
+
+    .hospital-foot{
+      text-align:right;
+      margin-top:12px;
+      font-size:12px;
+      color:#777;
+      font-weight:800;
+      position:relative;
+      z-index:2;
+    }
+
+    .download-hint{
+      text-align:center;
+      color:#9d7b00;
+      font-size:13px;
+      font-weight:800;
+      margin-top:10px;
+    }
+
+    .effect-screen{
+      min-height:calc(100vh - 28px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      position:relative;
+      overflow:hidden;
+      text-align:center;
+    }
+
+    .burst{
+      position:absolute;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      opacity:.85;
+      animation:pop 1.7s ease forwards;
+    }
+
+    @keyframes pop{
+      0%{transform:translate(0,0) scale(.3);opacity:0;}
+      10%{opacity:1;}
+      100%{transform:translate(var(--x), var(--y)) scale(1.6);opacity:0;}
+    }
+
+    .goodbye{
+      position:relative;
+      z-index:2;
+      font-size:42px;
+      font-weight:900;
+      color:#f0bf00;
+      text-shadow:0 6px 18px rgba(244,196,0,.22);
+      animation:zoomIn .5s ease;
+    }
+
+    @keyframes zoomIn{
+      from{transform:scale(.7);opacity:0;}
+      to{transform:scale(1);opacity:1;}
+    }
+
+    .tiny{
+      text-align:center;
+      color:#999;
+      font-size:13px;
+      font-weight:700;
+      margin-top:10px;
+    }
+
+    @media (max-width:390px){
+      .logo{font-size:38px;}
+      .title{font-size:24px;}
+      .wait-number{font-size:36px;}
+      .goodbye{font-size:36px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 시작 화면 -->
+    <section class="screen active" id="homeScreen">
+      <div class="deco1"></div>
+      <div class="deco2"></div>
+      <div class="deco3"></div>
+
+      <div class="hero">
+        <div class="hospital-icon"></div>
+        <div class="logo">쏙딱</div>
+        <div class="sub">어디가 아프세요?</div>
+      </div>
+
+      <div class="main-card">
+        <button class="big-btn yellow-btn" id="startBtn">예약하기</button>
+      </div>
+    </section>
+
+    <!-- 병원 선택 -->
+    <section class="screen" id="selectScreen">
+      <div class="deco1"></div>
+      <div class="deco2"></div>
+      <div class="deco3"></div>
+
+      <div class="hero" style="margin-top:4px;">
+        <div class="logo">쏙딱</div>
+      </div>
+
+      <div class="title">병원 선택하기</div>
+
+      <div class="hospital-list" id="hospitalList"></div>
+
+      <div class="main-card" style="margin-top:16px;">
+        <div class="field">
+          <label class="label" for="patientName">환자 이름</label>
+          <input class="input" id="patientName" type="text" placeholder="이름 입력" />
+        </div>
+
+        <div class="field">
+          <label class="label" for="symptomSelect">증상 선택</label>
+          <select class="select" id="symptomSelect">
+            <option value="">증상을 선택하세요</option>
+            <option value="감기">감기</option>
+            <option value="복통">복통</option>
+            <option value="두통">두통</option>
+            <option value="기침">기침</option>
+            <option value="콧물">콧물</option>
+            <option value="검사희망">검사희망</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label">언제 방문할지</label>
+          <div class="two-col">
+            <input class="input" id="visitDate" type="date" />
+            <input class="input" id="visitTime" type="time" />
+          </div>
+        </div>
+
+        <button class="big-btn yellow-btn" id="reserveBtn">병원 예약하기</button>
+        <div class="message" id="reserveMessage"></div>
+      </div>
+    </section>
+
+    <!-- 로딩 -->
+    <section class="screen" id="loadingScreen">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <div class="loading-title">예약 접수 중...</div>
+        <div class="loading-sub">잠시만 기다려 주세요</div>
+      </div>
+    </section>
+
+    <!-- 대기 -->
+    <section class="screen" id="waitScreen">
+      <div class="deco1"></div>
+      <div class="deco2"></div>
+      <div class="deco3"></div>
+
+      <div class="hero" style="margin-top:2px;">
+        <div class="logo">쏙딱</div>
+      </div>
+
+      <div class="wait-box">
+        <div class="wait-number" id="waitNumberText">대기번호 5번</div>
+        <div class="wait-sub">조금만 기다려 주세요</div>
+        <div class="arrival-alert" id="arrivalAlert"></div>
+        <button class="big-btn black-btn" id="arrivedBtn" style="display:none;">병원에 도착했어요</button>
+
+        <div id="afterArriveArea" style="display:none;">
+          <div class="mini-ask">진료가 끝났다면?</div>
+          <button class="big-btn yellow-btn" id="prescriptionBtn">온라인 처방전 받기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 처방전 -->
+    <section class="screen" id="prescriptionScreen">
+      <div class="deco1"></div>
+      <div class="deco2"></div>
+      <div class="deco3"></div>
+
+      <div class="prescription-card" id="prescriptionCard" title="처방전 다운로드">
+        <div class="prescription-title">온라인 처방전</div>
+
+        <div class="prescription-info">
+          <div id="rxPatient">환자명 : -</div>
+          <div id="rxSymptom">증상 : -</div>
+          <div id="rxVisit">방문 예정 : -</div>
+        </div>
+
+        <div class="medicine-box">
+          <div class="medicine-title">처방된 약</div>
+          <ul class="medicine-list" id="medicineList"></ul>
+        </div>
+
+        <div class="hospital-foot" id="rxHospital">-</div>
+        <div class="download-hint">처방전을 누르면 이미지로 다운로드돼요</div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="big-btn gray-btn" id="finishBtn">종료하기</button>
+      </div>
+    </section>
+
+    <!-- 종료 효과 -->
+    <section class="screen" id="effectScreen">
+      <div class="effect-screen" id="effectArea">
+        <div class="goodbye">아프지 마요!</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const hospitals = [
+      { name: "수현병원", director: "이수현" },
+      { name: "수수병원", director: "이수수" },
+      { name: "쑤현병원", director: "김쑤현" }
+    ];
+
+    const medicinesBySymptom = {
+      "감기": ["쏙딱감기시럽", "열내림정", "목편한캔디정"],
+      "복통": ["배안심정", "쏙딱위장시럽", "따뜻속알약"],
+      "두통": ["머리맑음정", "두통톡정", "휴식플러스정"],
+      "기침": ["기침멈춤시럽", "목보호캡슐", "쏙딱기관지정"],
+      "콧물": ["코편안정", "맑은숨캡슐", "콧물멈춤시럽"],
+      "검사희망": ["기본검사안내정", "안심비타민", "회복플러스정"]
+    };
+
+    const screens = {
+      home: document.getElementById("homeScreen"),
+      select: document.getElementById("selectScreen"),
+      loading: document.getElementById("loadingScreen"),
+      wait: document.getElementById("waitScreen"),
+      prescription: document.getElementById("prescriptionScreen"),
+      effect: document.getElementById("effectScreen")
+    };
+
+    const hospitalList = document.getElementById("hospitalList");
+    const patientName = document.getElementById("patientName");
+    const symptomSelect = document.getElementById("symptomSelect");
+    const visitDate = document.getElementById("visitDate");
+    const visitTime = document.getElementById("visitTime");
+    const reserveMessage = document.getElementById("reserveMessage");
+
+    const waitNumberText = document.getElementById("waitNumberText");
+    const arrivalAlert = document.getElementById("arrivalAlert");
+    const arrivedBtn = document.getElementById("arrivedBtn");
+    const afterArriveArea = document.getElementById("afterArriveArea");
+
+    const rxPatient = document.getElementById("rxPatient");
+    const rxSymptom = document.getElementById("rxSymptom");
+    const rxVisit = document.getElementById("rxVisit");
+    const medicineList = document.getElementById("medicineList");
+    const rxHospital = document.getElementById("rxHospital");
+    const prescriptionCard = document.getElementById("prescriptionCard");
+    const effectArea = document.getElementById("effectArea");
+
+    let selectedHospital = null;
+    let hospitalStatuses = [];
+    let waitNumber = 0;
+    let waitInterval = null;
+
+    function showScreen(name){
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setTodayMin(){
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth()+1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      visitDate.min = `${y}-${m}-${d}`;
+    }
+
+    function randomStatus(){
+      return Math.random() > 0.5 ? "진료 가능" : "진료 불가능";
+    }
+
+    function renderHospitals(){
+      hospitalStatuses = hospitals.map(h => ({
+        ...h,
+        status: randomStatus()
+      }));
+
+      hospitalList.innerHTML = "";
+
+      hospitalStatuses.forEach((hospital, index) => {
+        const item = document.createElement("div");
+        item.className = "hospital-item";
+        item.innerHTML = `
+          <div class="hospital-top">
+            <div>
+              <div class="hospital-name">${hospital.name}</div>
+              <div class="director">원장 : ${hospital.director}</div>
+            </div>
+            <div class="status">${hospital.status}</div>
+          </div>
+        `;
+
+        item.addEventListener("click", () => {
+          document.querySelectorAll(".hospital-item").forEach(el => el.classList.remove("selected"));
+          item.classList.add("selected");
+          selectedHospital = hospitalStatuses[index];
+        });
+
+        hospitalList.appendChild(item);
+      });
+    }
+
+    function formatVisit(date, time){
+      if(!date || !time) return "-";
+      return `${date} ${time}`;
+    }
+
+    function validateReservation(){
+      reserveMessage.textContent = "";
+      reserveMessage.className = "message";
+
+      if(!selectedHospital){
+        reserveMessage.textContent = "병원을 선택해 주세요.";
+        reserveMessage.classList.add("error");
+        return false;
+      }
+      if(selectedHospital.status === "진료 불가능"){
+        reserveMessage.textContent = "지금은 진료 불가능한 병원이에요. 다른 병원을 골라 주세요.";
+        reserveMessage.classList.add("error");
+        return false;
+      }
+      if(!patientName.value.trim()){
+        reserveMessage.textContent = "환자 이름을 입력해 주세요.";
+        reserveMessage.classList.add("error");
+        return false;
+      }
+      if(!symptomSelect.value){
+        reserveMessage.textContent = "증상을 선택해 주세요.";
+        reserveMessage.classList.add("error");
+        return false;
+      }
+      if(!visitDate.value || !visitTime.value){
+        reserveMessage.textContent = "방문 날짜와 시간을 골라 주세요.";
+        reserveMessage.classList.add("error");
+        return false;
+      }
+      return true;
+    }
+
+    function startReservationFlow(){
+      if(!validateReservation()) return;
+
+      showScreen("loading");
+
+      setTimeout(() => {
+        waitNumber = Math.floor(Math.random() * 8) + 3; // 3~10
+        arrivedBtn.style.display = "none";
+        afterArriveArea.style.display = "none";
+        arrivalAlert.textContent = "";
+        updateWaitText();
+
+        showScreen("wait");
+        startWaitingCountdown();
+      }, 1800);
+    }
+
+    function updateWaitText(){
+      waitNumberText.textContent = `대기번호 ${waitNumber}번`;
+
+      if(waitNumber === 2){
+        arrivalAlert.textContent = "이제 병원에 도착해있어야 해요!";
+      } else if(waitNumber === 1){
+        arrivalAlert.textContent = "";
+        arrivedBtn.style.display = "block";
+      } else {
+        arrivalAlert.textContent = "";
+      }
+    }
+
+    function startWaitingCountdown(){
+      if(waitInterval) clearInterval(waitInterval);
+
+      waitInterval = setInterval(() => {
+        if(waitNumber > 1){
+          waitNumber--;
+          updateWaitText();
+        } else {
+          clearInterval(waitInterval);
+        }
+      }, 2000);
+    }
+
+    function arrivedAtHospital(){
+      arrivedBtn.style.display = "none";
+      arrivalAlert.textContent = "";
+
+      setTimeout(() => {
+        afterArriveArea.style.display = "block";
+      }, 2000);
+    }
+
+    function openPrescription(){
+      const symptom = symptomSelect.value;
+      const meds = medicinesBySymptom[symptom] || ["쏙딱회복정", "안심캡슐", "비타클린정"];
+
+      rxPatient.textContent = `환자명 : ${patientName.value.trim()}`;
+      rxSymptom.textContent = `증상 : ${symptom}`;
+      rxVisit.textContent = `방문 예정 : ${formatVisit(visitDate.value, visitTime.value)}`;
+      rxHospital.textContent = selectedHospital.name;
+
+      medicineList.innerHTML = "";
+      meds.forEach(med => {
+        const li = document.createElement("li");
+        li.textContent = med;
+        medicineList.appendChild(li);
+      });
+
+      showScreen("prescription");
+    }
+
+    function downloadPrescription(){
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 1300;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 1300);
+      grad.addColorStop(0, "#fffef2");
+      grad.addColorStop(1, "#fff3b8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,900,1300);
+
+      ctx.fillStyle = "rgba(255,255,255,.7)";
+      roundRect(ctx, 50, 50, 800, 1200, 40, true, false);
+
+      ctx.fillStyle = "#e0b000";
+      ctx.font = "bold 66px Pretendard, Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("온라인 처방전", 450, 150);
+
+      ctx.fillStyle = "#222";
+      ctx.textAlign = "left";
+      ctx.font = "bold 34px Pretendard, Arial";
+      ctx.fillText(`환자명 : ${patientName.value.trim()}`, 110, 255);
+      ctx.fillText(`증상 : ${symptomSelect.value}`, 110, 330);
+      ctx.fillText(`방문 예정 : ${formatVisit(visitDate.value, visitTime.value)}`, 110, 405);
+
+      ctx.fillStyle = "#fff8d8";
+      roundRect(ctx, 95, 470, 710, 390, 28, true, false);
+
+      ctx.fillStyle = "#b28c00";
+      ctx.font = "bold 36px Pretendard, Arial";
+      ctx.fillText("처방된 약", 120, 540);
+
+      const meds = medicinesBySymptom[symptomSelect.value] || ["쏙딱회복정", "안심캡슐", "비타클린정"];
+      ctx.fillStyle = "#222";
+      ctx.font = "bold 30px Pretendard, Arial";
+      meds.forEach((med, i) => {
+        ctx.fillText(`• ${med}`, 130, 620 + (i * 72));
+      });
+
+      ctx.fillStyle = "#666";
+      ctx.font = "bold 24px Pretendard, Arial";
+      ctx.textAlign = "right";
+      ctx.fillText(selectedHospital.name, 780, 1140);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#999";
+      ctx.font = "bold 20px Pretendard, Arial";
+      ctx.fillText("쏙딱 병원 예약 시스템", 450, 1200);
+
+      const link = document.createElement("a");
+      link.download = `처방전_${patientName.value.trim() || "환자"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke){
+      if (w < 2 * r) r = w / 2;
+      if (h < 2 * r) r = h / 2;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function showGoodbyeEffect(){
+      showScreen("effect");
+      effectArea.querySelectorAll(".burst").forEach(el => el.remove());
+
+      const colors = ["#ffd84d", "#ffe98a", "#f4c400", "#fff1a8", "#ffdd57"];
+
+      for(let i = 0; i < 34; i++){
+        const dot = document.createElement("div");
+        dot.className = "burst";
+        dot.style.background = colors[Math.floor(Math.random()*colors.length)];
+        dot.style.left = "50%";
+        dot.style.top = "50%";
+        dot.style.setProperty("--x", `${(Math.random()*2-1) * 180}px`);
+        dot.style.setProperty("--y", `${(Math.random()*2-1) * 320}px`);
+        dot.style.animationDelay = `${Math.random() * .25}s`;
+        effectArea.appendChild(dot);
+      }
+
+      setTimeout(() => {
+        resetAll();
+        showScreen("home");
+      }, 2200);
+    }
+
+    function resetAll(){
+      if(waitInterval) clearInterval(waitInterval);
+      selectedHospital = null;
+      patientName.value = "";
+      symptomSelect.value = "";
+      visitDate.value = "";
+      visitTime.value = "";
+      reserveMessage.textContent = "";
+      reserveMessage.className = "message";
+      arrivedBtn.style.display = "none";
+      afterArriveArea.style.display = "none";
+      arrivalAlert.textContent = "";
+      renderHospitals();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      renderHospitals();
+      showScreen("select");
+    });
+
+    document.getElementById("reserveBtn").addEventListener("click", startReservationFlow);
+    document.getElementById("arrivedBtn").addEventListener("click", arrivedAtHospital);
+    document.getElementById("prescriptionBtn").addEventListener("click", openPrescription);
+    document.getElementById("finishBtn").addEventListener("click", showGoodbyeEffect);
+    prescriptionCard.addEventListener("click", downloadPrescription);
+
+    setTodayMin();
+  </script>
+</body>
+</html>
